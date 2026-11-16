@@ -81,7 +81,7 @@
           </div>
           <div class="field">
             <label for="s-email">Email</label>
-            <input class="input" id="s-email" name="email" type="email" value="{{ f.email }}" onChange="{{ onChange }}" placeholder="you@university.edu" autocomplete="email">
+            <input class="input" id="s-email" name="email" type="email" value="{{ f.email }}" onChange="{{ onChange }}" onBlur="{{ onEmailBlur }}" placeholder="you@university.edu" autocomplete="email">
             <sc-if value="{{ errors.email }}" hint-placeholder-val="{{ false }}"><div style="margin-top:6px;font-size:13px;color:var(--color-accent-300)">{{ errors.email }}</div></sc-if>
           </div>
           <div class="field">
@@ -100,6 +100,11 @@
             </select>
           </div>
         </div>
+        <sc-if value="{{ duplicate }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="max-width:64ch;padding:14px 16px;border-radius:var(--radius-md);border:1px solid var(--color-accent-500);font-size:14px;color:var(--color-neutral-300);text-wrap:pretty">
+            <strong style="color:var(--color-neutral-100);font-weight:600">An abstract has already been submitted with this email address.</strong> LIFT 2027 takes one abstract per submitting author, so a second one can't be accepted. To change or replace your abstract, write to <a href="{{ changeMailto }}">{{ primaryEmail }}</a>.
+          </div>
+        </sc-if>
       </fieldset>
 
       <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:18px">
@@ -230,12 +235,21 @@ const CHECKBOX_TEXT = {
   consentAuthors: 'Any co-authors have agreed to this submission and to being listed as authors.',
   updates: 'Keep me informed about future LIFT conferences and Planckian events.',
 };
+// One abstract per submitting author. apps-script/duplicate-check.gs, deployed as a web app
+// from the form's Apps Script project, answers {"exists": true|false} for ?email=… so the
+// page can stop a second submission from the same address. Empty turns the check off.
+const DUP_CHECK_URL = 'https://script.google.com/macros/s/AKfycbwLVi_WNZwOR27ipJdz9Id1dYZMs5wqBoqjOya5n3apx5oHFsLtljKqlyT1C5mZ8bxrdA/exec';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 class Component extends DCLogic {
+  // email (lower-cased) → Promise<true | false | null>, so each address is looked up once.
+  dupChecks = {};
+
   state = {
     submitted: false,
     sending: false,
     submitError: false,
+    duplicate: false,
     errors: {},
     copyLabel: 'Copy submission as text',
     f: { salutation: '', name: '', email: '', affiliation: '', stage: 'PhD student', title: '', authors: '', abstract: '', link: '', topic: 'QEC codes and decoders', format: 'Either', consentPrivacy: false, consentPublish: false, consentAuthors: false, updates: false },
@@ -262,10 +276,31 @@ class Component extends DCLogic {
 
   words(t) { return t.trim() ? t.trim().split(/\s+/).length : 0; }
 
+  // Resolves true if the form already holds an abstract from this email, false if not, and
+  // null if the check couldn't run (no URL set, offline, Google slow or over quota). On null
+  // the abstract is still sent, so an outage never locks an author out.
+  checkDuplicate(email) {
+    const key = email.trim().toLowerCase();
+    if (!DUP_CHECK_URL || !EMAIL_RE.test(key)) return Promise.resolve(null);
+    if (!this.dupChecks[key]) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      this.dupChecks[key] = fetch(DUP_CHECK_URL + '?email=' + encodeURIComponent(key), { signal: ctrl.signal })
+        .then((r) => r.json())
+        .then((j) => (typeof j.exists === 'boolean' ? j.exists : null), () => null)
+        .then((exists) => {
+          clearTimeout(timer);
+          if (exists === null) delete this.dupChecks[key];
+          return exists;
+        });
+    }
+    return this.dupChecks[key];
+  }
+
   validate(f) {
     const e = {};
     if (!f.name.trim()) e.name = 'Required.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'A valid email address is required.';
+    if (!EMAIL_RE.test(f.email.trim())) e.email = 'A valid email address is required.';
     if (!f.affiliation.trim()) e.affiliation = 'Required.';
     if (!f.title.trim()) e.title = 'Required.';
     const w = this.words(f.abstract);
@@ -314,6 +349,8 @@ class Component extends DCLogic {
       sending: this.state.sending,
       submitLabel: this.state.sending ? 'Submitting…' : 'Submit abstract',
       submitError: this.state.submitError,
+      duplicate: this.state.duplicate,
+      changeMailto: 'mailto:' + primaryEmail + '?subject=' + encodeURIComponent('LIFT 2027 — change to my abstract'),
       mailto,
       copyLabel: this.state.copyLabel,
       deadline: this.props.deadline ?? 'Submission deadline: 11 December 2026',
@@ -331,7 +368,16 @@ class Component extends DCLogic {
           const next = Object.assign({}, s.f, { [t.name]: value });
           const errors = Object.assign({}, s.errors);
           delete errors[t.name];
-          return { f: next, errors };
+          return { f: next, errors, duplicate: t.name === 'email' ? false : s.duplicate };
+        });
+      },
+      onEmailBlur: (ev) => {
+        const email = ev.target.value;
+        this.checkDuplicate(email).then((exists) => {
+          // Only flag it if the field still holds the address that was looked up.
+          if (exists && this.state.f.email.trim().toLowerCase() === email.trim().toLowerCase()) {
+            this.setState({ duplicate: true });
+          }
         });
       },
       onSubmit: (ev) => {
@@ -345,17 +391,25 @@ class Component extends DCLogic {
           return;
         }
         this.setState({ errors: {}, sending: true, submitError: false });
-        // Google Forms sends no CORS headers, so the response can't be read: a resolved
-        // fetch means the request reached Google, and a rejection means it never left
-        // (offline, or blocked by an extension). The checks in validate() mirror the
-        // form's required questions so that Google doesn't turn the response down.
-        fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: this.formData(f) }).then(
-          () => {
-            this.setState({ sending: false, submitted: true, copyLabel: 'Copy submission as text' });
-            window.scrollTo(0, 0);
-          },
-          () => this.setState({ sending: false, submitError: true }),
-        );
+        this.checkDuplicate(f.email).then((exists) => {
+          if (exists) {
+            this.setState({ sending: false, duplicate: true });
+            const field = document.getElementById('s-email');
+            if (field) field.focus();
+            return;
+          }
+          // Google Forms sends no CORS headers, so the response can't be read: a resolved
+          // fetch means the request reached Google, and a rejection means it never left
+          // (offline, or blocked by an extension). The checks in validate() mirror the
+          // form's required questions so that Google doesn't turn the response down.
+          fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: this.formData(f) }).then(
+            () => {
+              this.setState({ sending: false, submitted: true, copyLabel: 'Copy submission as text' });
+              window.scrollTo(0, 0);
+            },
+            () => this.setState({ sending: false, submitError: true }),
+          );
+        });
       },
       copySubmission: () => {
         const done = () => {

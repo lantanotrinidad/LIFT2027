@@ -9,6 +9,7 @@ Event site for **LIFT 2027 — Leaning Into Fault Tolerance**, organised by Plan
 - `ds/` — Nocturne design system, retuned to the Planckian palette (navy, coral, violet): `styles.css` (all design tokens) and `_ds_bundle.js`
 - `assets/` — logo and sponsor/institution marks
 - `support.js` — runtime the two pages load
+- `apps-script/duplicate-check.gs` — not part of the site: a web app that runs in the abstract form's Apps Script project and tells `submit.html` whether an email address has already submitted (set-up steps at the top of the file; its URL goes in `DUP_CHECK_URL`)
 
 ## Publishing
 
