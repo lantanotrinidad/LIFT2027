@@ -35,7 +35,8 @@
     .meta-val { margin-top: 4px; font-size: 17px; font-weight: 600; }
     .pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 999px; background: rgba(7,9,62,0.55); box-shadow: inset 0 0 0 1px var(--color-divider); font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-neutral-200); }
     .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); animation: pulse 2s ease-out infinite; }
-    .speakers { grid-template-columns: repeat(5, 1fr); }
+    .speakers { --cols: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+    .speakers > .speaker { flex: 0 0 calc((100% - (var(--cols) - 1) * 16px) / var(--cols)); box-sizing: border-box; }
     .speaker { padding: 18px; border-radius: var(--radius-lg); background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.012)); box-shadow: var(--shadow-sm); transition: transform .25s ease, box-shadow .25s ease; }
     .speaker:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(234,85,75,0.5), 0 14px 30px rgba(0,0,0,0.35); }
     .speaker-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
@@ -55,8 +56,8 @@
     .only-narrow { display: none; }
     @media (max-width: 760px) { .nav-links { display: none !important; } }
     @media (max-width: 480px) { .only-wide { display: none; } .only-narrow { display: inline; } }
-    @media (max-width: 900px) { .speakers { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .speakers { grid-template-columns: 1fr; } .meta > div + div { border-left: 0; } }
+    @media (max-width: 900px) { .speakers { --cols: 2; } }
+    @media (max-width: 560px) { .speakers { --cols: 1; } .meta > div + div { border-left: 0; } }
   </style>
 </helmet>
 
@@ -118,12 +119,13 @@
 
   <section id="speakers" class="reveal" style="scroll-margin-top:72px;max-width:1120px;margin:0 auto;padding:8px 24px 8px">
     <h2 class="section-title">Invited speakers</h2>
-    <div class="speakers" style="display:grid;gap:16px">
+    <div class="speakers">
       <div class="speaker"><div class="speaker-name">Seth Lloyd</div><div class="text-muted speaker-aff">MIT</div></div>
       <div class="speaker"><div class="speaker-name">Barbara Terhal</div><div class="text-muted speaker-aff">TU Delft</div></div>
       <div class="speaker"><div class="speaker-name">Earl Campbell</div><div class="text-muted speaker-aff">Google Quantum AI</div></div>
       <div class="speaker"><div class="speaker-name">Jens Eisert</div><div class="text-muted speaker-aff">Freie U. Berlin</div></div>
       <div class="speaker"><div class="speaker-name">Martin Plenio</div><div class="text-muted speaker-aff">University of Ulm</div></div>
+      <div class="speaker"><div class="speaker-name">Lorenza Viola</div><div class="text-muted speaker-aff">Dartmouth College</div></div>
       <div class="speaker"><div class="speaker-name">Hsin-Yuan Huang</div><div class="text-muted speaker-aff">Oratomic</div></div>
       <div class="speaker"><div class="speaker-name">Joschka Roffe</div><div class="text-muted speaker-aff">University of Edinburgh</div></div>
       <div class="speaker"><div class="speaker-name">David Amaro</div><div class="text-muted speaker-aff">Quantinuum</div></div>
