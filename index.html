@@ -43,6 +43,12 @@
     .speaker-aff { margin-top: 2px; font-size: 13.5px; }
     .topic { border: 1px solid var(--color-divider); border-radius: 999px; padding: 9px 16px; font-size: 14px; color: var(--color-neutral-200); background: rgba(255,255,255,0.03); transition: border-color .2s ease, color .2s ease, background-color .2s ease; }
     .topic:hover { border-color: rgba(234,85,75,0.6); background: rgba(234,85,75,0.08); color: var(--color-neutral-100); }
+    .reg { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .reg-card { padding: 22px; border-radius: var(--radius-lg); background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.012)); box-shadow: var(--shadow-sm); }
+    .reg-val { margin-top: 10px; font-size: 19px; font-weight: 600; line-height: 1.35; color: var(--color-neutral-100); }
+    .reg-note { margin-top: 6px; font-size: 14px; }
+    .reg-callout { margin-top: 22px; max-width: 78ch; padding: 18px 22px; border-radius: var(--radius-lg); background: rgba(234,85,75,0.08); box-shadow: inset 0 0 0 1px rgba(234,85,75,0.45); font-size: 15px; color: var(--color-neutral-200); text-wrap: pretty; }
+    .reg-callout strong { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 600; color: var(--color-neutral-100); }
     .ext { font-family: var(--font-mono); font-size: 13px; text-decoration: none; }
     .logo-placeholder { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-neutral-300); white-space: nowrap; }
     @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -71,6 +77,7 @@
       <nav class="nav-links" style="display:flex;gap:22px;align-items:center">
         <a href="#speakers">Speakers</a>
         <a href="#programme">Programme</a>
+        <a href="#registration">Registration</a>
         <a href="#sponsor">Sponsors</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -95,6 +102,10 @@
           <div>
             <div class="label">Venue</div>
             <div class="meta-val">Scuola Normale Superiore, Pisa</div>
+          </div>
+          <div>
+            <div class="label">Registration</div>
+            <div class="meta-val">€200</div>
           </div>
         </div>
         <div class="rise d2" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:28px">
@@ -159,10 +170,35 @@
           <span class="pill" style="padding:4px 11px;font-size:11px"><span class="pulse" aria-hidden="true"></span>Deadline 11 December 2026</span>
         </div>
         <h3 style="margin:12px 0 0;font-size:clamp(24px,2.6vw,30px);font-weight:700;letter-spacing:-0.02em">Contributed talks and poster session</h3>
-        <p style="margin:12px 0 0;max-width:58ch;color:var(--color-neutral-300);text-wrap:pretty">Applications for contributed talks and the poster session are submitted through the abstract form. Abstracts can be marked for a talk, a poster, or either.</p>
+        <p style="margin:12px 0 0;max-width:58ch;color:var(--color-neutral-300);text-wrap:pretty">Applications for contributed talks and the poster session are submitted through the abstract form. Abstracts can be marked for a talk, a poster, or either. Submitting an abstract is free, but it does not register you for the conference: contributed speakers and poster presenters also need to <a href="#registration">register</a> (€200) once registration opens in early February 2027.</p>
       </div>
       <a class="btn btn-primary" href="{{ submitUrl }}" target="_blank" rel="noopener" style="position:relative;flex:0 0 auto;padding:13px 22px">Open the submission form →</a>
     </div>
+  </section>
+
+  <section id="registration" class="reveal" style="scroll-margin-top:72px;max-width:1120px;margin:0 auto;padding:72px 24px 8px">
+    <h2 class="section-title">Registration</h2>
+    <div class="reg">
+      <div class="reg-card">
+        <div class="label">Fee</div>
+        <div class="reg-val">€200</div>
+        <div class="text-muted reg-note">Same rate for all participants</div>
+      </div>
+      <div class="reg-card">
+        <div class="label">Includes</div>
+        <div class="reg-val">Welcome drinks, coffee breaks and lunches</div>
+      </div>
+      <div class="reg-card">
+        <div class="label">Registration opens</div>
+        <div class="reg-val">Early February 2027</div>
+        <div class="text-muted reg-note">The exact date and payment details will be announced here.</div>
+      </div>
+    </div>
+    <div class="reg-callout">
+      <strong>Presenting a talk or poster? You still need to register.</strong>
+      Submitting an abstract does not register you for the conference. Contributed speakers and poster presenters also need to register and pay the €200 fee once registration opens in early February 2027.
+    </div>
+    <p class="text-muted" style="margin:16px 0 0;font-size:14px">You are welcome to attend without presenting.</p>
   </section>
 
   <sc-if value="{{ showSponsorship }}" hint-placeholder-val="{{ true }}">
