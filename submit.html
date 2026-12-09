@@ -207,7 +207,7 @@
 </div>
 
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;deadline&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Submission deadline: 11 December 2026&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Submission&quot;},&quot;maxWords&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:250,&quot;min&quot;:100,&quot;max&quot;:600,&quot;step&quot;:50,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Submission&quot;},&quot;primaryEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;lift2027@planckian.co&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Submission&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;deadline&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Submission deadline extended to 11 January 2027&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Submission&quot;},&quot;maxWords&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:250,&quot;min&quot;:100,&quot;max&quot;:600,&quot;step&quot;:50,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Submission&quot;},&quot;primaryEmail&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;lift2027@planckian.co&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Submission&quot;}}">
 // Submissions are posted to the Google Form "LIFT 2027 — Abstract submission"
 // (https://forms.gle/rfepSJK2VmcPwuMR9). Google only records a response when every
 // value matches the form: dropdown and radio values must equal the option text there
@@ -354,7 +354,7 @@ class Component extends DCLogic {
       changeMailto: 'mailto:' + primaryEmail + '?subject=' + encodeURIComponent('LIFT 2027 — change to my abstract'),
       mailto,
       copyLabel: this.state.copyLabel,
-      deadline: this.props.deadline ?? 'Submission deadline: 11 December 2026',
+      deadline: this.props.deadline ?? 'Submission deadline extended to 11 January 2027',
       primaryEmail,
       primaryMailto: 'mailto:' + primaryEmail,
       wordCount: w + ' / ' + this.maxWords + ' words',
