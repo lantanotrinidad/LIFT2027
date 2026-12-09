@@ -1,1 +1,4 @@
 .DS_Store
+
+# Sponsor prospectuses are private offers: keep them off the public site
+*Prospectus*.pdf
